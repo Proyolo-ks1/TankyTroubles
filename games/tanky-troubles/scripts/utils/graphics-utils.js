@@ -121,39 +121,35 @@ export function drawImgRotated(ctx, pos, angle, size, img, opacity = 1) {
 // MARK: drawRect
 // Function to draw a rectangle with optional rounded corners, applying canvas scaling - 0,0 topleft
 export function drawRect(ctx, pos = {x: null, y: null}, size = {w: null, h: null}, fillColor = null, strokeColor = "#000", strokeWidth = null, borderRadius = 0) {
-    const renderScale = getGlobal().renderScale
-
-    // Scale values
-    const scaledX = pos.x;
-    const scaledY = pos.y;
-    const scaledWidth = size.w;
-    const scaledHeight = size.h;
-    const scaledBorderRadius = borderRadius;
+    const posX = pos.x;
+    const posY = pos.y;
+    const width = size.w;
+    const height = size.h;
 
     // If borderRadius is 0, use a simple fillRect and strokeRect for efficiency
-    if (scaledBorderRadius === 0) {
+    if (borderRadius === 0) {
         if (fillColor) {
             ctx.fillStyle = fillColor;
-            ctx.fillRect(scaledX, scaledY, scaledWidth, scaledHeight);
+            ctx.fillRect(posX, posY, width, height);
         }
 
         if (strokeWidth > 0) {
             ctx.strokeStyle = strokeColor;
             ctx.lineWidth = strokeWidth;
-            ctx.strokeRect(scaledX, scaledY, scaledWidth, scaledHeight);
+            ctx.strokeRect(posX, posY, width, height);
         }
     } else {
         // Use arc to draw rounded corners when borderRadius is provided
         ctx.beginPath();
-        ctx.moveTo(scaledX + scaledBorderRadius, scaledY); // Top-left corner
-        ctx.lineTo(scaledX + scaledWidth - scaledBorderRadius, scaledY); // Top-right corner
-        ctx.arcTo(scaledX + scaledWidth, scaledY, scaledX + scaledWidth, scaledY + scaledHeight, scaledBorderRadius); // Top-right rounded corner
-        ctx.lineTo(scaledX + scaledWidth, scaledY + scaledHeight - scaledBorderRadius); // Bottom-right corner
-        ctx.arcTo(scaledX + scaledWidth, scaledY + scaledHeight, scaledX + scaledWidth - scaledBorderRadius, scaledY + scaledHeight, scaledBorderRadius); // Bottom-right rounded corner
-        ctx.lineTo(scaledX + scaledBorderRadius, scaledY + scaledHeight); // Bottom-left corner
-        ctx.arcTo(scaledX, scaledY + scaledHeight, scaledX, scaledY + scaledHeight - scaledBorderRadius, scaledBorderRadius); // Bottom-left rounded corner
-        ctx.lineTo(scaledX, scaledY + scaledBorderRadius); // Top-left corner
-        ctx.arcTo(scaledX, scaledY, scaledX + scaledBorderRadius, scaledY, scaledBorderRadius); // Top-left rounded corner
+        ctx.moveTo(posX + borderRadius, posY); // Top-left corner
+        ctx.lineTo(posX + width - borderRadius, posY); // Top-right corner
+        ctx.arcTo(posX + width, posY, posX + width, posY + height, borderRadius); // Top-right rounded corner
+        ctx.lineTo(posX + width, posY + height - borderRadius); // Bottom-right corner
+        ctx.arcTo(posX + width, posY + height, posX + width - borderRadius, posY + height, borderRadius); // Bottom-right rounded corner
+        ctx.lineTo(posX + borderRadius, posY + height); // Bottom-left corner
+        ctx.arcTo(posX, posY + height, posX, posY + height - borderRadius, borderRadius); // Bottom-left rounded corner
+        ctx.lineTo(posX, posY + borderRadius); // Top-left corner
+        ctx.arcTo(posX, posY, posX + borderRadius, posY, borderRadius); // Top-left rounded corner
         ctx.closePath();
 
         if (fillColor) {
@@ -172,33 +168,31 @@ export function drawRect(ctx, pos = {x: null, y: null}, size = {w: null, h: null
 // MARK: drawRectRotated
 // Draw a rotated rectangle with optional rounded corners, center-based coordinates
 export function drawRectRotated(ctx, posCenter = new Vec2(), angle = 0, size = {w: 0, h: 0}, fillColor = null, strokeColor = null, strokeWidth = 0, borderRadius = 0) {
-    const renderScale = getGlobal().renderScale;
-    const scaledWidth = size.w;
-    const scaledHeight = size.h;
-    const scaledBorderRadius = borderRadius;
+    const width = size.w;
+    const height = size.h;
 
     ctx.save();
     ctx.translate(posCenter.x, posCenter.y);
     ctx.rotate(angle);
 
-    if (scaledBorderRadius === 0) {
+    if (borderRadius === 0) {
         // Simple rectangle
         if (fillColor) {
             ctx.fillStyle = fillColor;
-            ctx.fillRect(-scaledWidth/2, -scaledHeight/2, scaledWidth, scaledHeight);
+            ctx.fillRect(-width/2, -height/2, width, height);
         }
         if (strokeColor && strokeWidth > 0) {
             ctx.strokeStyle = strokeColor;
             ctx.lineWidth = strokeWidth;
-            ctx.strokeRect(-scaledWidth/2, -scaledHeight/2, scaledWidth, scaledHeight);
+            ctx.strokeRect(-width/2, -height/2, width, height);
         }
     } else {
         // Rounded rectangle
-        const x = -scaledWidth / 2;
-        const y = -scaledHeight / 2;
-        const w = scaledWidth;
-        const h = scaledHeight;
-        const r = scaledBorderRadius;
+        const x = -width / 2;
+        const y = -height / 2;
+        const w = width;
+        const h = height;
+        const r = borderRadius;
 
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -277,14 +271,9 @@ export function drawTextBox(ctx, text, pos, size, options = {}) {
 // MARK: drawCircle
 // Function to draw a circle with optional outline, applying canvas scaling
 export function drawCircle(ctx, posCenter, radius, fillColor = null, strokeColor = null, strokeWidth = 0.02) {
-    const renderScale = getGlobal().renderScale;
-
-    const scaledX = posCenter.x;
-    const scaledY = posCenter.y;
-    const scaledRadius = radius;
 
     ctx.beginPath();
-    ctx.arc(scaledX, scaledY, scaledRadius, 0, Math.PI * 2);
+    ctx.arc(posCenter.x, posCenter.y, radius, 0, Math.PI * 2);
 
     // Fill only if requested
     if (fillColor) {
@@ -303,7 +292,6 @@ export function drawCircle(ctx, posCenter, radius, fillColor = null, strokeColor
 // MARK: drawRegPolygon
 // Function to draw a regular polygon with one flat side facing the bottom
 export function drawRegPolygon(ctx, posCenter = Vec2(), radius, n, direction = 0, fillColor, strokeColor = null, strokeWidth = 0.02) {
-    const renderScale = getGlobal().renderScale
     const angleStep = (Math.PI * 2) / n;
 
     // Adjust the rotation offset based on the desired direction
@@ -336,7 +324,7 @@ export function drawRegPolygon(ctx, posCenter = Vec2(), radius, n, direction = 0
 
     if (strokeColor) {
         ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = strokeWidth; // Apply scaling to stroke width
+        ctx.lineWidth = strokeWidth;
         ctx.stroke();
     }
 }
@@ -344,19 +332,11 @@ export function drawRegPolygon(ctx, posCenter = Vec2(), radius, n, direction = 0
 // MARK: drawLine
 // Function to draw a line between two points
 export function drawLine(ctx, startPos, endPos, strokeColor = "#000000", strokeWidth = 0.02) {
-    const renderScale = getGlobal().renderScale
-    
-    // Apply canvas scaling
-    const scaledStartX = startPos.x;
-    const scaledStartY = startPos.y;
-    const scaledEndX = endPos.x;
-    const scaledEndY = endPos.y;
-
     ctx.beginPath();
-    ctx.moveTo(scaledStartX, scaledStartY);
-    ctx.lineTo(scaledEndX, scaledEndY);
+    ctx.moveTo(startPos.x, startPos.y);
+    ctx.lineTo(endPos.x, endPos.y);
     ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = strokeWidth; // Apply scaling to stroke width
+    ctx.lineWidth = strokeWidth;
     ctx.stroke();
 }
 
@@ -429,7 +409,6 @@ export function drawVertexPolygon(ctx, pos, angle, vertices, fillColor, strokeCo
 // MARK: drawVectorArrow
 // Function to draw a vector arrow from a start position in the direction of a vector
 export function drawVectorArrow(ctx, startPos, vector, strokeColor = "#000000", strokeWidth = 0.02) {
-    const renderScale = getGlobal().renderScale
 
     
     const endPos = {
