@@ -12,39 +12,45 @@ function loadImage(src) {
     });
 }
 
+// Asset paths
+const imageBasePath = new URL("../assets/images/", import.meta.url);
+
+const powerUpImagePath = new URL("power-ups/", imageBasePath);
+const projectileImagePath = new URL("projectiles/", imageBasePath);
+
 // Preload and store all images
 export async function preloadImages() {
     // Power-ups - Offensive
-    powerUpImages["unknown-gray"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/unknown-gray.png");
-    powerUpImages["booby-trap"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/booby-trap.png");
-    powerUpImages["chaingun"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/chaingun.png");
-    powerUpImages["cryo-bomb"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/cryo-bomb.png");
-    powerUpImages["double-barrel"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/double-barrel.png");
-    powerUpImages["drill"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/drill.png");
-    powerUpImages["drone-tank-detonator"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/drone-tank-detonator.png");
-    powerUpImages["drone-tank-shooter"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/drone-tank-shooter.png");
-    powerUpImages["laser"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/laser.png");
-    powerUpImages["missle-homing"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/missle-homing.png");
-    powerUpImages["railgun"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/railgun.png");
-    powerUpImages["shotgun"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/shotgun.png");
-    powerUpImages["shrapnal-bomb"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/shrapnal-bomb.png");
-    powerUpImages["smoke-bomb"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/smoke-bomb.png");
+    powerUpImages["unknown-gray"] = await loadImage(new URL("unknown-gray.png", powerUpImagePath));
+    powerUpImages["booby-trap"] = await loadImage(new URL("booby-trap.png", powerUpImagePath));
+    powerUpImages["chaingun"] = await loadImage(new URL("chaingun.png", powerUpImagePath));
+    powerUpImages["cryo-bomb"] = await loadImage(new URL("cryo-bomb.png", powerUpImagePath));
+    powerUpImages["double-barrel"] = await loadImage(new URL("double-barrel.png", powerUpImagePath));
+    powerUpImages["drill"] = await loadImage(new URL("drill.png", powerUpImagePath));
+    powerUpImages["drone-tank-detonator"] = await loadImage(new URL("drone-tank-detonator.png", powerUpImagePath));
+    powerUpImages["drone-tank-shooter"] = await loadImage(new URL("drone-tank-shooter.png", powerUpImagePath));
+    powerUpImages["laser"] = await loadImage(new URL("laser.png", powerUpImagePath));
+    powerUpImages["missle-homing"] = await loadImage(new URL("missle-homing.png", powerUpImagePath));
+    powerUpImages["railgun"] = await loadImage(new URL("railgun.png", powerUpImagePath));
+    powerUpImages["shotgun"] = await loadImage(new URL("shotgun.png", powerUpImagePath));
+    powerUpImages["shrapnal-bomb"] = await loadImage(new URL("shrapnal-bomb.png", powerUpImagePath));
+    powerUpImages["smoke-bomb"] = await loadImage(new URL("smoke-bomb.png", powerUpImagePath));
 
     // Power-ups - Defensive
-    powerUpImages["unknown-blue"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/unknown-blue.png");
-    powerUpImages["healing"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/healing.png");
-    powerUpImages["shield-hp"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/shield-hp.png");
-    powerUpImages["shield-time"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/shield-time.png");
+    powerUpImages["unknown-blue"] = await loadImage(new URL("unknown-blue.png", powerUpImagePath));
+    powerUpImages["healing"] = await loadImage(new URL("healing.png", powerUpImagePath));
+    powerUpImages["shield-hp"] = await loadImage(new URL("shield-hp.png", powerUpImagePath));
+    powerUpImages["shield-time"] = await loadImage(new URL("shield-time.png", powerUpImagePath));
 
     // Power-ups - Boosts
-    powerUpImages["unknown-yellow"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/unknown-yellow.png");
-    powerUpImages["boost-bullet-damage"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/boost-bullet-damage.png");
-    powerUpImages["boost-bullet-speed"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/boost-bullet-speed.png");
-    powerUpImages["boost-movement-speed"] = await loadImage("/games/tanky-troubles/assets/images/power-ups/boost-movement-speed.png");
+    powerUpImages["unknown-yellow"] = await loadImage(new URL("unknown-yellow.png", powerUpImagePath));
+    powerUpImages["boost-bullet-damage"] = await loadImage(new URL("boost-bullet-damage.png", powerUpImagePath));
+    powerUpImages["boost-bullet-speed"] = await loadImage(new URL("boost-bullet-speed.png", powerUpImagePath));
+    powerUpImages["boost-movement-speed"] = await loadImage(new URL("boost-movement-speed.png", powerUpImagePath));
 
     // Projectiles
-    projectileImages["booby-trap"] = await loadImage("/games/tanky-troubles/assets/images/projectiles/booby-trap.png");
-    projectileImages["missile"] = await loadImage("/games/tanky-troubles/assets/images/projectiles/missile.png");
+    projectileImages["booby-trap"] = await loadImage(new URL("booby-trap.png", projectileImagePath));
+    projectileImages["missile"] = await loadImage(new URL("missile.png", projectileImagePath));
 }
 
 // Rescale all images when needed
