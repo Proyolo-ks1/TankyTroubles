@@ -1,11 +1,14 @@
-const ICON_PATH = './assets/icons/';
+// Asset paths
+const iconPath = new URL("./assets/icons/", import.meta.url);
+
+// Icon definitions
 const ICONS = {
-    theaterModeEnter: `${ICON_PATH}expand_content_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg`,
-    theaterModeExit: `${ICON_PATH}collapse_content_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg`,
-    fullscreenEnter: `${ICON_PATH}fullscreen_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg`,
-    fullscreenExit: `${ICON_PATH}fullscreen_exit_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg`,
-    volumeOn: `${ICON_PATH}volume_up_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg`,
-    volumeOff: `${ICON_PATH}volume_off_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg`
+    theaterModeEnter: new URL("expand_content_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg", iconPath).href,
+    theaterModeExit: new URL("collapse_content_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg", iconPath).href,
+    fullscreenEnter: new URL("fullscreen_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg", iconPath).href,
+    fullscreenExit: new URL("fullscreen_exit_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg", iconPath).href,
+    volumeOn: new URL("volume_up_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg", iconPath).href,
+    volumeOff: new URL("volume_off_40dp_E3E3E3_FILL1_wght400_GRAD0_opsz40.svg", iconPath).href
 };
 
 // Buttons
