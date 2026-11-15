@@ -93,10 +93,20 @@ class Camera {
         }
 
         // RenderArea
-        this.renderArea.set(
-            canvasWidth / getGlobal().renderScale,
-            canvasHeight / getGlobal().renderScale,
-        );
+        const width = canvasWidth / getGlobal().renderScale;
+        const height = canvasHeight / getGlobal().renderScale;
+
+        if (this.angle === 0) {
+            this.renderArea.set(width, height);
+        } else {
+            const cos = Math.abs(Math.cos(this.angle));
+            const sin = Math.abs(Math.sin(this.angle));
+
+            this.renderArea.set(
+                width * cos + height * sin,
+                width * sin + height * cos
+            );
+        }
     }
 
     debugrender(ctx, gameDeltaTime, canvasWidth, canvasHeight) {
