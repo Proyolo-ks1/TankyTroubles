@@ -1,6 +1,6 @@
 import { getGlobal } from '../global-state.js';
 import { drawRect, drawCircle, drawText, drawLine, drawRegPolygon, drawVectorArrow} from '../utils/graphics-utils.js';
-import { posMod, randomSeeded, Vec2} from '../utils/math-utils.js';
+import { posMod, randomSeeded, Size2, Vec2} from '../utils/math-utils.js';
 import { drawSmiley} from '../utils/graphics-shapes.js';
 import { PhysicsObject } from './entity.js';
 import { BULLETS } from './bullet.js';
@@ -56,13 +56,14 @@ export class Tank extends PhysicsObject {
 
         this.length = 2 / 5; // Tiles
         this.width = 1 / 3 // Tiles
+        this.renderArea = new Size2(this.length * 1.5); // default like the default particle - overwrite when necessary
         
         this.baseDrivingSpeed = baseDrivingSpeed;
         this.turningSpeed = turningSpeed;
         this.color = color;
         this.controls = controls;
 
-        this.weapon = new WEAPONS.rocketBomb(this); // Default weapon
+        this.weapon = new WEAPONS.default(this); // Default weapon
         this.maxBullets = 5;       // Only applies to "default" powerup
         this.ammo = -1;            // -1 means infinite "default" ammo
 
@@ -286,7 +287,7 @@ export class Tank extends PhysicsObject {
 
         // Culling
         if (getGlobal().debugOverlays.cullingBoxes) {
-            drawCircle(ctx, this.pos, this.renderRadius, null, "rgb(150, 200, 200)", 0.01)
+            super.drawCulling(ctx);
         }
         
         // Turret - child

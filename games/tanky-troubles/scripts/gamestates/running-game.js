@@ -112,8 +112,7 @@ function renderEntities(systems, ctx, gameDeltaTime, debugActive, timers) {
     systems.forEach(system =>
         system.forEach(entity => {
 
-            // Check if entity is on screen, with a certain renderRadius? around it.
-            // - KOSC TODO: improve accuracy, not just radius, but rectangle etc.
+            // Check if entity is on screen, with a certain renderArea.
             if (isEntityOnScreen(entity)) {
                 let t0 = performance.now();
                 entity.render(ctx, gameDeltaTime);
@@ -130,7 +129,12 @@ function renderEntities(systems, ctx, gameDeltaTime, debugActive, timers) {
 }
 
 function isEntityOnScreen(entity) {
-    return Vec2.distanceBetween(entity.pos, camera.pos) < camera.renderRadius + entity.renderRadius;
+    return (
+        entity.pos.x - entity.renderArea.w / 2 < camera.pos.x + camera.renderArea.w / 2 &&
+        entity.pos.x + entity.renderArea.w / 2 > camera.pos.x - camera.renderArea.w / 2 &&
+        entity.pos.y - entity.renderArea.h / 2 < camera.pos.y + camera.renderArea.h / 2 &&
+        entity.pos.y + entity.renderArea.h / 2 > camera.pos.y - camera.renderArea.h / 2
+    );
 }
 
 function updateAndRenderWind(ctx, gameDeltaTime) {
@@ -345,13 +349,14 @@ export function ExecuteGameLoop(ctx, gameDeltaTime) {
 
 
         // === 3. COMPUTE CAMERA AND TRANSLATE CANVAS ===
-        // Camera Update
-        updateCameraTargets();
-        camera.update(gameDeltaTime);
-
-        // World Space (affected by camera) (this is where we invert Y-axis)
         const canvasWidth = gameApi.canvasWidth;
         const canvasHeight = gameApi.canvasHeight;
+
+        // Camera Update
+        updateCameraTargets();
+        camera.update(gameDeltaTime, canvasWidth, canvasHeight);
+
+        // World Space (affected by camera)
         ctx.save();
 
         const renderScale = getGlobal().renderScale;

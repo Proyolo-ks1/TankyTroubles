@@ -2,7 +2,7 @@ import { getGlobal, spawn } from '../global-state.js';
 import { drawRect, drawRectRotated, drawCircle, drawText, drawRegPolygon, drawLine, drawVectorArrow} from '../utils/graphics-utils.js';
 import { PhysicsObject } from './entity.js';
 import { spawnClassRelatively } from './spawner.js';
-import { randomSeeded, Vec2 } from "../utils/math-utils.js";
+import { randomSeeded, Size2, Vec2 } from "../utils/math-utils.js";
 import { hexToRGB } from "../utils/color-utils.js";
 import { drawHealthBar } from '../utils/graphics-structs.js';
 
@@ -43,7 +43,8 @@ class Particle extends PhysicsObject {
         this.color = owner.color;
         
         this.scale = scaleSpawn;
-        this.radius = 1 / 12 * this.scale;
+        this.radius = 1 / 12 * this.scale; // default like the default particle - overwrite when necessary
+        this.renderArea = new Size2(this.radius * 1.5); // default like the default particle - overwrite when necessary
 
         this.active = true;
 
@@ -112,13 +113,13 @@ class Particle extends PhysicsObject {
 
             // Culling
             if (getGlobal().debugOverlays.cullingBoxes) {
-                // drawCircle(ctx, this.pos, this.renderRadius, null, "#96C8C820", 0.01)
+                super.drawCulling(ctx);
             }
         }
     }
 }
 
-// MARK: TankDriveParticle
+// MARK: TankExhaustParticle
 class TankExhaustParticle extends Particle {
     constructor(owner, posSpawn = new Vec2(), angleSpawn = 0, scaleSpawn = 1, speedSpawn = 1.8, angleVel = 0, lifeSpan = 10.000) {
         super(owner, posSpawn, angleSpawn, scaleSpawn, speedSpawn, angleVel, lifeSpan);
@@ -134,13 +135,15 @@ class TankExhaustParticle extends Particle {
     }
 }
 
-// MARK: TankTrackParticle
+// MARK: TankTrackMarkParticle
 class TankTrackMarkParticle extends Particle {
     constructor(owner, posSpawn = new Vec2(), angleSpawn = 0, scaleSpawn = 1, speedSpawn = 1.8, angleVel = 0, lifeSpan = 5.000) {
         super(owner, posSpawn, angleSpawn, scaleSpawn, speedSpawn, angleVel, lifeSpan);
         this.type = "TankTrackMarkParticle";
         this.scale = scaleSpawn;
-        this.diameter = 1 / 25 * this.scale;
+        this.radius = 1 / 25 * this.scale;
+        this.renderArea = new Size2(this.radius * 1.5);
+        this.size = { w: this.radius, h: this.radius };
     }
 
     update(gameDeltaTime) {
@@ -149,7 +152,7 @@ class TankTrackMarkParticle extends Particle {
 
     render(ctx, gameDeltaTime) {
         if (this.active && getGlobal().showParticles) {
-            drawRectRotated(ctx, this.pos, this.angle, { w: this.diameter, h: this.diameter }, "#3333");
+            drawRectRotated(ctx, this.pos, this.angle, this.size, "#3333");
         }
     }
 }
@@ -161,6 +164,7 @@ class RocketExhaustParticle extends Particle {
         this.type = "RocketExhaustParticle";
         this.scale = scaleSpawn;
         this.radius = 1 / 20 * this.scale;
+        this.renderArea = new Size2(this.radius * 1.2);
         this.alpha = 1.0;
         this.initialColor = hexToRGB(this.color); //{ r: 255, g: 165, b: 0 };
         this.currentColor = { ...this.initialColor };
@@ -171,6 +175,8 @@ class RocketExhaustParticle extends Particle {
         if (this.lifeSpan != -1) {
             this.radius *= 1 + 0.5 * gameDeltaTime;
         }
+        this.renderArea.w = this.radius * 1.2;
+        this.renderArea.h = this.radius * 1.2;
         this.vel.x *= 1 - 0.9 * gameDeltaTime;
         this.vel.y *= 1 - 0.9 * gameDeltaTime;
 

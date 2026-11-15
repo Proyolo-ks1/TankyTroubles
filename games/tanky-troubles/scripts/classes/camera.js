@@ -1,6 +1,6 @@
 import { getGlobal, ENTITY_TYPES } from '../global-state.js';
 import { drawRect, drawCircle, drawRegPolygon, drawLine, drawVectorArrow} from '../utils/graphics-utils.js';
-import { Vec2, lerp, lerpAngle, normalizeAngle } from "../utils/math-utils.js";
+import { Vec2, Size2, lerp, lerpAngle, normalizeAngle } from "../utils/math-utils.js";
 
 
 
@@ -29,7 +29,7 @@ class Camera {
         this.padding = 1; // tiles
         this.zoomMax = 1; // tiles
         this.zoomMin = 0.01; //tiles
-        this.renderRadius = 1
+        this.renderArea = new Size2(1);
     }
 
     // so its probably smarter to not use scale -1 so it flips y, because now text is upside down, but to just 
@@ -37,7 +37,7 @@ class Camera {
         this.targetEntities = entities;
     }
 
-    update(gameDeltaTime) {
+    update(gameDeltaTime, canvasWidth, canvasHeight) {
         const gameApi = document.getElementById("game-container").runningGameApi;
 
         if (gameApi.mouse) {
@@ -91,6 +91,12 @@ class Camera {
             }
             console.log(`Cam.angle: ${this.angle.toFixed(3)} rad`);
         }
+
+        // RenderArea
+        this.renderArea.set(
+            canvasWidth / getGlobal().renderScale,
+            canvasHeight / getGlobal().renderScale,
+        );
     }
 
     debugrender(ctx, gameDeltaTime, canvasWidth, canvasHeight) {
@@ -99,8 +105,8 @@ class Camera {
         
         const { bounds, center } = getBoundsAndCenter(this.targetEntities);
 
-        drawRect(ctx,  bounds.pos.sub({x: this.padding, y: this.padding}), {w: bounds.size.w+ 2*this.padding, h: bounds.size.h + 2*this.padding}, undefined, "rgb(253, 172, 51)", 5 / renderScale)
-        drawRect(ctx, bounds.pos, bounds.size, undefined, "rgb(253, 91, 51)", 5 / renderScale)
+        drawRect(ctx,  bounds.pos.sub({x: this.padding, y: this.padding}), {w: bounds.size.w+ 2*this.padding, h: bounds.size.h + 2*this.padding}, undefined, "rgb(255, 153, 0)", 5 / renderScale)
+        drawRect(ctx, bounds.pos, bounds.size, undefined, "rgb(255, 94, 0)", 5 / renderScale)
 
         const p = this.padding;
 
@@ -114,32 +120,34 @@ class Camera {
         const iBR = { x: bounds.pos.x + bounds.size.w, y: bounds.pos.y + bounds.size.h };
         const iBL = { x: bounds.pos.x, y: bounds.pos.y + bounds.size.h };
 
-        drawLine(ctx, oTL, iTL, "rgb(253, 91, 51)", 2 / renderScale);
-        drawLine(ctx, oTR, iTR, "rgb(253, 91, 51)", 2 / renderScale);
-        drawLine(ctx, oBR, iBR, "rgb(253, 91, 51)", 2 / renderScale);
-        drawLine(ctx, oBL, iBL, "rgb(253, 91, 51)", 2 / renderScale);
+        drawLine(ctx, oTL, iTL, "rgb(255, 94, 0)", 2 / renderScale);
+        drawLine(ctx, oTR, iTR, "rgb(255, 94, 0)", 2 / renderScale);
+        drawLine(ctx, oBR, iBR, "rgb(255, 94, 0)", 2 / renderScale);
+        drawLine(ctx, oBL, iBL, "rgb(255, 94, 0)", 2 / renderScale);
 
         for (const target of this.targetEntities) {
-            drawCircle(ctx, target.pos, 10 / renderScale, "rgb(253, 91, 51)")
-            // drawLine(ctx, target.pos, center, "rgb(253, 91, 51)", 5 / renderScale)
+            drawCircle(ctx, target.pos, 10 / renderScale, "rgb(255, 94, 0)")
+            // drawLine(ctx, target.pos, center, "rgb(255, 94, 0)", 5 / renderScale)
         }
 
         // Position
-        drawLine(ctx, iTL, iBR, "rgb(80, 133, 124)", 5 / renderScale);
-        drawLine(ctx, iTR, iBL, "rgb(80, 133, 124)", 5 / renderScale);
-        drawCircle(ctx, center, 10 / renderScale, "rgb(80, 133, 124)")
+        drawLine(ctx, iTL, iBR, "rgb(255, 60, 0)", 5 / renderScale);
+        drawLine(ctx, iTR, iBL, "rgb(255, 60, 0)", 5 / renderScale);
+        drawCircle(ctx, center, 10 / renderScale, "rgb(255, 60, 0)")
         const screenCenter = this.pos
         drawVectorArrow(ctx, screenCenter, center.sub(screenCenter), "rgb(162, 102, 231)", 5 / renderScale)
         drawCircle(ctx, screenCenter, 10 / renderScale, "rgb(122, 36, 221)")
 
         // Zoom
         const zoomTargetRectSize = zoomDebugRectSize(this.zoomLevelTarget, renderScale)
-        drawRect(ctx, screenCenter.sub({ x: zoomTargetRectSize.w / 2, y: zoomTargetRectSize.h / 2 }), zoomTargetRectSize, undefined, "rgb(80, 133, 124)", 5 / renderScale)
+        drawRect(ctx, screenCenter.sub({ x: zoomTargetRectSize.w / 2, y: zoomTargetRectSize.h / 2 }), zoomTargetRectSize, undefined, "rgb(255, 60, 0)", 5 / renderScale)
         const zoomCurrentRectSize = zoomDebugRectSize(this.zoomLevel, renderScale)
         drawRect(ctx, screenCenter.sub({ x: zoomCurrentRectSize.w / 2, y: zoomCurrentRectSize.h / 2 }), zoomCurrentRectSize, undefined, "rgb(122, 36, 221)", 5 / renderScale)
 
         // Culling
-        drawCircle(ctx, screenCenter, this.renderRadius, null, "rgb(150, 200, 200)", 0.02)
+        if (getGlobal().debugOverlays.cullingBoxes) {
+            drawRect(ctx, {x: screenCenter.x-1/2*this.renderArea.w, y: screenCenter.y-1/2*this.renderArea.h}, this.renderArea, null, "rgb(150, 200, 200)", 0.02);
+        }
     }
 }
 

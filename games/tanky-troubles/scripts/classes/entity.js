@@ -2,7 +2,7 @@ import { getGlobal, ENTITY_TYPES } from '../global-state.js';
 import { drawRect, drawCircle, drawRegPolygon, drawLine, drawVectorArrow} from '../utils/graphics-utils.js';
 // import { spawnClassRelatively } from './spawner.js';
 import { COLLISIONSHAPES } from './collision.js';
-import { Vec2 } from "../utils/math-utils.js";
+import { Vec2, Size2 } from "../utils/math-utils.js";
 
 
 
@@ -47,13 +47,13 @@ export class StaticEntity extends Entity {
         pos = new Vec2(),
         angle = 0,
         scale = 1,
-        renderRadius = 1,
+        renderArea = new Size2(1, 1),
     } = {}) {
         super(ENTITY_TYPES.STATIC_ENTITY);
         this.pos = pos;
         this.angle = angle;
         this.scale = scale;
-        this.renderRadius = renderRadius;
+        this.renderArea = renderArea;
     }
 
     debugrender(ctx) {
@@ -76,7 +76,7 @@ export class PhysicsObject extends Entity {
         angleVel = 0,
         angleAcc = 0,
         scale = 1,
-        renderRadius = 1,
+        renderArea = new Size2(1, 1),
         lifeSpan = -1,
     } = {}) {
         super(ENTITY_TYPES.PHYSICS);
@@ -92,7 +92,7 @@ export class PhysicsObject extends Entity {
         this.scale = scale;
         this.radius = scale;
 
-        this.renderRadius = renderRadius;
+        this.renderArea = renderArea;
 
         this.lifeSpan = lifeSpan;
         this.age = 0;
@@ -158,5 +158,9 @@ export class PhysicsObject extends Entity {
         if (getGlobal().debugOverlays.hitboxes) {
             drawCircle(ctx, this.pos, this.radius, null, "#0a0", 1)
         }
+    }
+
+    drawCulling(ctx){
+        drawRect(ctx, {x: this.pos.x-1/2*this.renderArea.w, y: this.pos.y-1/2*this.renderArea.h}, this.renderArea, null, "rgb(150, 200, 200)", 0.01);
     }
 }

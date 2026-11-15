@@ -160,6 +160,10 @@ export class Vec2 {
 }
 
 export class Size2 extends Vec2 {
+    constructor(w = 0, h = w) {
+        super(w, h);
+    }
+    
     get w() { return this.x; }
     set w(v) { this.x = v; }
 

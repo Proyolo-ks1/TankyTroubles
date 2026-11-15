@@ -2,7 +2,7 @@ import { getGlobal, spawn } from '../global-state.js';
 import { drawRect, drawCircle, drawText, drawRegPolygon, drawLine, drawVectorArrow, drawImg, drawImgRotated} from '../utils/graphics-utils.js';
 import { spawnClassRelatively } from './spawner.js';
 import { PhysicsObject } from './entity.js';
-import { randomSeeded, Vec2 } from "../utils/math-utils.js";
+import { randomSeeded, Size2, Vec2 } from "../utils/math-utils.js";
 import { getImage } from "../asset-handler.js";
 
 
@@ -43,6 +43,7 @@ class PowerUp extends PhysicsObject {
 
         this.radius = scale;
         this.radius = 0.3;  // 0.3 Tiles
+        this.renderArea = new Size2(this.radius * 1.5);
 
         this.active = true;
 
@@ -106,10 +107,10 @@ class PowerUp extends PhysicsObject {
             // drawText(ctx, text, textPos, textStyle);
             drawCircle(ctx, this.pos, 1 / renderScale / 2, "#ffffff", "#ffffff");
         }
-
+        
+        // Culling
         if (getGlobal().debugOverlays.cullingBoxes) {
-            // Culling
-            drawCircle(ctx, this.pos, this.renderRadius, null, "rgb(150, 200, 200)", 0.01)
+            super.drawCulling(ctx);
         }
     }
 }

@@ -1,9 +1,10 @@
 import { getGlobal, spawn, GLOBAL_COLOR_KEYS } from '../global-state.js';
 import { drawRect, drawCircle, drawText, drawRegPolygon, drawLine, drawVectorArrow } from '../utils/graphics-utils.js';
 import { spawnClassRelatively } from './spawner.js';
-import { randomSeeded, randomRange, Vec2 } from "../utils/math-utils.js";
+import { randomSeeded, randomRange, Vec2, Size2 } from "../utils/math-utils.js";
 import { drawRocket, drawNuclearIcon } from '../utils/graphics-shapes.js';
 import { PhysicsObject } from './entity.js';
+import { COLLISIONSHAPES } from './collision.js';
 import { PARTICLES } from './particle.js';
 import { drawHealthBar } from '../utils/graphics-structs.js';
 
@@ -42,6 +43,8 @@ class Bullet extends PhysicsObject {
         this.owner = owner;
         
         this.scale = scaleSpawn;
+        this.radius = 1 / 24 * this.scale; // default like the default bullet - overwrite when necessary
+        this.renderArea = new Size2(this.radius * 2.5); // default like the default bullet - overwrite when necessary
 
         this.active = true;
 
@@ -109,10 +112,13 @@ class Bullet extends PhysicsObject {
 
         // Hitboxes
         if (getGlobal().debugOverlays.hitboxes) {
-            drawCircle(ctx, this.pos, this.radius, null, "#0a0", 0.01)
+            this.hitbox.renderHitbox(ctx);
+            // drawCircle(ctx, this.pos, this.radius, null, "#0a0", 0.01)
+        }
+
         // Culling
         if (getGlobal().debugOverlays.cullingBoxes) {
-            drawCircle(ctx, this.pos, this.renderRadius, null, "rgb(150, 200, 200)", 0.01)
+            super.drawCulling(ctx);
         }
     }
 }
@@ -124,7 +130,17 @@ class DefaultBullet extends Bullet {
         this.type = "DefaultBullet";
         this.scale = scaleSpawn;
         this.radius = 1 / 24 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
+        this.renderArea = new Size2(this.radius * 5);
     }
+
+    // update(gameDeltaTime) {
+    //     super.update(gameDeltaTime);
+    //     this.angle += this.angleVel * gameDeltaTime;
+    //     this.vel.x *= 1 - 0.5 * gameDeltaTime;
+    //     this.vel.y *= 1 - 0.5 * gameDeltaTime;
+    //     this.radius = Math.max(0.001, this.radius * (1 - 0.5 * gameDeltaTime));
+    // }
 
     render(ctx, gameDeltaTime) {
         if (this.active) {
@@ -140,6 +156,8 @@ class ChaingunBullet extends Bullet {
         this.type = "ChaingunBullet";
         this.scale = scaleSpawn;
         this.radius = 1 / 50 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
+        this.renderArea = new Size2(this.radius * 2.5);
     }
 
     render(ctx, gameDeltaTime) {
@@ -156,6 +174,8 @@ class ShotgunBullet extends Bullet {
         this.type = "ShotgunBullet";
         this.scale = scaleSpawn;
         this.radius = 1 / 40 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
+        this.renderArea = new Size2(this.radius * 2.5);
     }
 
     render(ctx, gameDeltaTime) {
@@ -172,6 +192,8 @@ class Shrapnel extends Bullet {
         this.type = "Shrapnel";
         this.scale = scaleSpawn;
         this.radius = 1 / 40 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.rectangleAABB(this, { w: this.radius*2, h: this.radius*2 });
+        this.renderArea = new Size2(this.radius * 2.5);
     }
 
     update(gameDeltaTime) {
@@ -196,6 +218,8 @@ class ShrapnelBomb extends Bullet {
         this.type = "ShrapnelBomb";
         this.scale = scaleSpawn;
         this.radius = 1 / 16 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
+        this.renderArea = new Size2(this.radius * 2.5);
     }
 
     update(gameDeltaTime) {
@@ -232,6 +256,7 @@ class FireBullet extends Bullet {
         this.type = "FireBullet";
         this.scale = scaleSpawn;
         this.radius = 1 / 24 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
 
         this.color = "#FFA500";
         this.alpha = 1.0;
@@ -283,6 +308,8 @@ class homingMissile extends Bullet {
         this.type = "HomingMissle";
         this.scale = scaleSpawn;
         this.radius = 1 / 10 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
+        this.renderArea = new Size2(this.radius * 3);
 
         this.exhaustsPerSecond = 50
         this.timeSinceLastExhaust = 0;
@@ -357,6 +384,8 @@ class OppenheimerBullet extends Bullet {
         this.type = "OppenheimerBullet";
         this.scale = scaleSpawn;
         this.radius = 1 / 10 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
+        this.renderArea = new Size2(this.radius * 3);
     }
 
     update(gameDeltaTime) {
@@ -393,6 +422,7 @@ class OppenheimerNeutron extends Bullet {
         this.type = "OppenheimerNeutron";
         this.scale = scaleSpawn;
         this.radius = 1 / 24 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
     }
 
     update(gameDeltaTime) {
@@ -428,6 +458,8 @@ class RocketBomb extends Bullet {
         this.type = "RocketBomb";
         this.scale = scaleSpawn;
         this.radius = 1 / 16 * this.scale;
+        this.hitbox = new COLLISIONSHAPES.circle(this, this.radius);
+        this.renderArea = new Size2(this.radius * 2.5);
     }
 
     update(gameDeltaTime) {
