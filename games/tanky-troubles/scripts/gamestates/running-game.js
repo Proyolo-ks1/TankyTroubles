@@ -42,11 +42,16 @@ function updateGame(currentTime) {
 function updateCameraTargets() {
     const { tanks, bullets } = getGlobal().entities;
     const playerTanks = new Set([tanks[0], tanks[1]]);
+    const playerBullets = bullets.filter(bullet => playerTanks.has(bullet.owner))
+    const dummytank = tanks[2];
     const targets = [
-        tanks[2],
+        tanks[0],
         ...playerTanks,
-        ...bullets.filter(bullet => playerTanks.has(bullet.owner)),
-        getGlobal().entities.bullets[6],
+        ...playerBullets,
+        dummytank,
+        getGlobal().entities.particles[1], // tankTrackMark
+        // getGlobal().entities.bullets[3], // shrapnel
+        // getGlobal().entities.bullets[6], // homingMissile
     ];
 
     camera.setTargets(targets);
@@ -280,13 +285,8 @@ export function initializeWorld() {
     }
 
     // Cam
-    let targets = [tank0, tank1]
-    // targets.push(...getGlobal().entities.tanks)
-    // camera.setTargets(targets);
-    // camera.setTargets([getGlobal().entities.particles[1]])
     camera.pos.set(1.5,1.5);
     camera.zoomLevel = 1/8;;
-    // camera.setTargets([getGlobal().entities.bullets[3], tank0]) // nuclear rocket
     camera.padding = 1;
     camera.zoomMax = //0.5;
     camera.doTrackPosition = true;

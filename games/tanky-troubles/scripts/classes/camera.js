@@ -16,6 +16,11 @@ import { Vec2, Size2, lerp, lerpAngle, normalizeAngle } from "../utils/math-util
 class Camera {
     constructor() {
         this.pos = new Vec2(); // World Space
+        this.vel = new Vec2(); // World Space
+        this.acc = new Vec2(); // World Space
+        this.springStrength = 4;
+        this.damping = 3;
+
         this.posTarget = new Vec2();
         this.zoomLevel = 1 / 8;
         this.zoomLevelTarget = 1 / 8;
@@ -28,7 +33,7 @@ class Camera {
         this.smoothness = 0.02; // camera lerp (current -> target)
         this.padding = 1; // tiles
         this.zoomMax = 1; // tiles
-        this.zoomMin = 0.01; //tiles
+        this.zoomMin = 0.01; // tiles
         this.renderArea = new Size2(2);
     }
 
@@ -46,8 +51,16 @@ class Camera {
         if (this.doTrackPosition) {
             this.posTarget = this.#getTargetPosition();
 
-            if (this.initialized) {
-                this.pos.lerp(this.posTarget, smoothness);
+            if (this.initialized) {        
+                this.posTarget = this.#getTargetPosition();
+                const displacement = this.posTarget.sub(this.pos);
+
+                this.acc.set(
+                    displacement.x * this.springStrength - this.vel.x * this.damping,
+                    displacement.y * this.springStrength - this.vel.y * this.damping
+                );
+                this.vel.addMutScaled(this.acc, gameDeltaTime);
+                this.pos.addMutScaled(this.vel, gameDeltaTime);
             } else {
                 this.pos.set(this.posTarget.x, this.posTarget.y);
             }
@@ -148,6 +161,12 @@ class Camera {
         if (getGlobal().debugOverlays.cullingBoxes) {
             drawRect(ctx, {x: screenCenter.x-1/2*this.renderArea.w, y: screenCenter.y-1/2*this.renderArea.h}, this.renderArea, null, "rgb(150, 200, 200)", 0.02);
         }
+
+        // Physics
+        if (getGlobal().debugOverlays.entityPhysics) {
+            drawVectorArrow(ctx, this.pos, this.vel, "#0000FF", 0.02);
+            drawVectorArrow(ctx, this.pos, this.acc, "#4c4cb4", 0.02);
+        }
     }
 
     #getTargetPosition() {
@@ -183,7 +202,7 @@ class Camera {
 
             return Math.atan2(dy, dx);
         }
-
+        // else
         return this.angleTarget;
     }
 }

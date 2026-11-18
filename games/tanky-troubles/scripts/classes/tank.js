@@ -27,7 +27,7 @@ const globalKeys = gameApi.globalKeys
 export class Tank extends PhysicsObject {
     static nextId = 0;
 
-    // This constructor has as default values, the values that were analyzed from the original game
+    // default values based on original game
     constructor(
         posSpawn = new Vec2(1, 1),
         angleSpawn = 0,
@@ -63,7 +63,7 @@ export class Tank extends PhysicsObject {
         this.color = color;
         this.controls = controls;
 
-        this.weapon = new WEAPONS.flameThrower(this); // Default weapon
+        this.weapon = new WEAPONS.missileLauncher(this); // Default weapon
         this.maxBullets = 5;       // Only applies to "default" powerup
         this.ammo = -1;            // -1 means infinite "default" ammo
 
