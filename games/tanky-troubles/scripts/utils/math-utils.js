@@ -12,6 +12,10 @@ export function signedPower(x, power) {
     return Math.sign(x) * Math.abs(x) ** power;
 }
 
+export function randomInt() {
+    return Math.floor(Math.random() * 2 ** 32)
+}
+
 // Deterministic pseudo-random number in range [0, 1)
 export function randomSeeded(seed) {
     // Mulberry32 – fast, stable, perfect for debug visuals

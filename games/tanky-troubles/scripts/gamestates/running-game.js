@@ -1,11 +1,11 @@
 import { getGlobal, GLOBAL_COLOR_KEYS, recordDebugFrame, flushSpawnQueue, cleanupInactiveEntries as cleanupInactiveEntities } from '../global-state.js';
 import { drawRect, drawCircle, drawText, drawRegPolygon, drawVectorArrow} from '../utils/graphics-utils.js';
-import { randomSeeded, signedPower, Vec2 } from '../utils/math-utils.js';
-import { generateMaze} from '../generate-maze.js';
+import { randomInt, randomSeeded, signedPower, Vec2 } from '../utils/math-utils.js';
 import { Tank } from '../classes/tank.js';
 import { loadMainMenu } from '../gamestates/main-menu.js';
 import { spawnAllTestObjects } from '../debugging/spawn-all-objects-static.js';
 import { camera } from '../classes/camera.js';
+import { Maze } from '../classes/maze.js';
 
 // RunningGameApi
 const gameApi = document.getElementById("game-container").runningGameApi;
@@ -20,50 +20,6 @@ const gameApi = document.getElementById("game-container").runningGameApi;
 //      |=====================|
 
 
-
-const MAZE_WIDTH = 16;
-const MAZE_HEIGHT = 9;
-const backgroundPattern = generateBackgroundPattern(12345);
-
-// Function to render the background theme and maze
-function renderBackground(ctx, random = false) {
-    for (let row = 0; row < MAZE_HEIGHT; row++) {
-        for (let col = 0; col < MAZE_WIDTH; col++) {
-            const index = row * MAZE_WIDTH + col;
-
-            const color = random
-                ? backgroundPattern[index]
-                : (row + col) % 2 === 0
-                    ? GLOBAL_COLOR_KEYS.CHECKERBOARD_1
-                    : GLOBAL_COLOR_KEYS.CHECKERBOARD_2;
-
-            drawRect(
-                ctx,
-                { x: col, y: row },
-                { w: 1, h: 1 },
-                color
-            );
-        }
-    }
-}
-
-function generateBackgroundPattern(seed) {
-    const pattern = [];
-
-    for (let row = 0; row < MAZE_HEIGHT; row++) {
-        for (let col = 0; col < MAZE_WIDTH; col++) {
-            const random = randomSeeded(seed++);
-
-            pattern.push(
-                random < 0.5
-                    ? GLOBAL_COLOR_KEYS.CHECKERBOARD_1
-                    : GLOBAL_COLOR_KEYS.CHECKERBOARD_2
-            );
-        }
-    }
-
-    return pattern;
-}
 
 // Function to update game events like power-ups
 function updateGame(currentTime) {
@@ -87,13 +43,11 @@ function updateCameraTargets() {
     const { tanks, bullets } = getGlobal().entities;
     const playerTanks = new Set([tanks[0], tanks[1]]);
     const targets = [
-        // tanks[0],
+        tanks[2],
         ...playerTanks,
-        // ...bullets.filter(bullet => playerTanks.has(bullet.owner)),
-        // getGlobal().entities.bullets[6],
+        ...bullets.filter(bullet => playerTanks.has(bullet.owner)),
+        getGlobal().entities.bullets[6],
     ];
-
-    const a = 
 
     camera.setTargets(targets);
 }
@@ -295,8 +249,6 @@ iniDebugging = true;
 // Support Variables
 let lastPowerUpSpawnTime = 0;
 
-let Maze = generateMaze()
-
 getGlobal().lastFrameCanvas = getGlobal().lastFrameCanvas || document.createElement("canvas");
 getGlobal().lastFrameCanvas.width = gameApi.canvasWidth;
 getGlobal().lastFrameCanvas.height = gameApi.canvasHeight;
@@ -307,6 +259,10 @@ window.globalSyncConsoleLogStr = "";
 // Extract globals references
 const entities = getGlobal().entities
 
+// Create maze
+const mazeSeed = randomInt();
+const maze = new Maze(16, 9, mazeSeed)
+
 export function initializeWorld() {
 
     // Create 2 tanks with position, color, and controls
@@ -315,7 +271,7 @@ export function initializeWorld() {
     const tank0 = new Tank(posSpawn1, angleSpawn, undefined, undefined, undefined, "#ff0000", { up: "e", down: "d", left: "s", right: "f", shoot: "q" });
 
     angleSpawn = Math.random() * Math.PI * 2;
-    const posSpawn2 = new Vec2(2, 1)
+    const posSpawn2 = new Vec2(14, 8)
     const tank1 = new Tank(posSpawn2, angleSpawn, undefined, undefined, undefined, "#00ff00", { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", shoot: "m" });
 
     // Debugging
@@ -391,7 +347,9 @@ export function ExecuteGameLoop(ctx, gameDeltaTime) {
         ctx.rotate(-camera.angle);
         ctx.translate(-camera.pos.x, -camera.pos.y);
 
-        // === 5. RENDER ===
+        // === 5. RENDER ===\
+        maze.render(ctx);
+
         const renderSystems = [
             entities.bullets,
             entities.tanks,
@@ -400,9 +358,7 @@ export function ExecuteGameLoop(ctx, gameDeltaTime) {
         if (getGlobal().showParticles) {
             renderSystems.push(entities.particles);
         }
-
-        renderBackground(ctx);
-        renderEntities(renderSystems, ctx, gameDeltaTime, debugActive, timers)
+        renderEntities(renderSystems, ctx, gameDeltaTime, debugActive, timers);
 
         // === x. OTHERS ===
         // if (windEnabled) {

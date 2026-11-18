@@ -36,61 +36,51 @@ class Camera {
     setTargets(entities) {
         this.targetEntities = entities;
     }
-
+    
     update(gameDeltaTime, canvasWidth, canvasHeight) {
-        const gameApi = document.getElementById("game-container").runningGameApi;
-
-        if (gameApi.mouse) {
-            // console.log(`gameApi.mouse.pos: ${gameApi.mouse.pos.x},${gameApi.mouse.pos.y}`);
-            // this.posTarget = {x: gameApi.mouse.pos.x / 100, y: gameApi.mouse.pos.y / 100};
-            // this.posTarget = getGlobal().entities.tanks[0].pos;
-        }
-        
         if (this.targetEntities.length === 0) return;
 
-        let bounds;
-        let center;
-        if (this.doTrackPosition || this.doTrackZoom) {
-            ({ bounds, center } = getBoundsAndCenter(this.targetEntities));
-        }
+        const smoothness = 1 - Math.pow(1 - this.smoothness, gameDeltaTime * 60);
 
-        // Positon
+        // Position
         if (this.doTrackPosition) {
-            if (this.targetEntities.length === 1) {
-                console.log(` this.targetEntities[0].vel: ${ this.targetEntities[0].vel}`);
-                this.posTarget = new Vec2(center.x, center.y).add(this.targetEntities[0].vel.scaleMut(0.5));
-                this.pos.lerp(this.posTarget, this.smoothness);
+            this.posTarget = this.#getTargetPosition();
+
+            if (this.initialized) {
+                this.pos.lerp(this.posTarget, smoothness);
             } else {
-                this.posTarget.set(center.x, center.y);
-                this.pos.lerp(this.posTarget, this.smoothness);
+                this.pos.set(this.posTarget.x, this.posTarget.y);
             }
         }
 
         // Zoom
         if (this.doTrackZoom) {
-            const canvasRatio = gameApi.canvasWidth / gameApi.canvasHeight;
-            const spread = Math.max((bounds.size.w + 2*this.padding), (bounds.size.h + 2*this.padding) * canvasRatio);
-            this.zoomLevelTarget = Math.max(this.zoomMin, Math.min(this.zoomMax, 1 / spread));
-            this.zoomLevel = lerp(this.zoomLevel, this.zoomLevelTarget, this.smoothness);
+            this.zoomLevelTarget = this.#getTargetZoom(canvasWidth, canvasHeight);
+
+            if (this.initialized) {
+                this.zoomLevel = lerp(this.zoomLevel, this.zoomLevelTarget, smoothness);
+            } else {
+                this.zoomLevel = this.zoomLevelTarget;
+            }
         }
 
         // Rotation
         if (this.doTrackRotation) {
-            if (this.targetEntities.length > 2) return;
-            if (this.targetEntities.length === 1) {
-                this.angleTarget = this.targetEntities[0].angle - 0.5*Math.PI;
+            this.angleTarget = this.#getTargetRotation();
+
+            if (this.initialized) {
                 this.angle = normalizeAngle(this.angle);
-                this.angle = lerpAngle(this.angle, this.angleTarget, this.smoothness * 2);
+                this.angle = lerpAngle(
+                    this.angle,
+                    this.angleTarget,
+                    smoothness * (this.targetEntities.length === 1 ? 2 : 1)
+                );
+            } else {
+                this.angle = this.angleTarget;
             }
-            if (this.targetEntities.length === 2) {
-                const dx = this.targetEntities[1].pos.x - this.targetEntities[0].pos.x;
-                const dy = this.targetEntities[1].pos.y - this.targetEntities[0].pos.y;
-                this.angleTarget = Math.atan2(dy, dx);
-                this.angle = normalizeAngle(this.angle);
-                this.angle = lerpAngle(this.angle, this.angleTarget, this.smoothness);
-            }
-            console.log(`Cam.angle: ${this.angle.toFixed(3)} rad`);
         }
+
+        this.initialized = true;
 
         // RenderArea
         const width = canvasWidth / getGlobal().renderScale;
@@ -158,6 +148,43 @@ class Camera {
         if (getGlobal().debugOverlays.cullingBoxes) {
             drawRect(ctx, {x: screenCenter.x-1/2*this.renderArea.w, y: screenCenter.y-1/2*this.renderArea.h}, this.renderArea, null, "rgb(150, 200, 200)", 0.02);
         }
+    }
+
+    #getTargetPosition() {
+        const { center } = getBoundsAndCenter(this.targetEntities);
+
+        if (this.targetEntities.length === 1) {
+            return center.add(this.targetEntities[0].vel.clone().scaleMut(0.5));
+        }
+
+        return center;
+    }
+
+    #getTargetZoom(canvasWidth, canvasHeight) {
+        const { bounds } = getBoundsAndCenter(this.targetEntities);
+
+        const canvasRatio = canvasWidth / canvasHeight;
+        const spread = Math.max(
+            bounds.size.w + 2 * this.padding,
+            (bounds.size.h + 2 * this.padding) * canvasRatio
+        );
+
+        return Math.max(this.zoomMin, Math.min(this.zoomMax, 1 / spread));
+    }
+
+    #getTargetRotation() {
+        if (this.targetEntities.length === 1) {
+            return this.targetEntities[0].angle - 0.5 * Math.PI;
+        }
+
+        if (this.targetEntities.length === 2) {
+            const dx = this.targetEntities[1].pos.x - this.targetEntities[0].pos.x;
+            const dy = this.targetEntities[1].pos.y - this.targetEntities[0].pos.y;
+
+            return Math.atan2(dy, dx);
+        }
+
+        return this.angleTarget;
     }
 }
 
