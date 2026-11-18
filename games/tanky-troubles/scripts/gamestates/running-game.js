@@ -1,6 +1,6 @@
 import { getGlobal, GLOBAL_COLOR_KEYS, recordDebugFrame, flushSpawnQueue, cleanupInactiveEntries as cleanupInactiveEntities } from '../global-state.js';
 import { drawRect, drawCircle, drawText, drawRegPolygon, drawVectorArrow} from '../utils/graphics-utils.js';
-import { signedPower, Vec2 } from '../utils/math-utils.js';
+import { randomSeeded, signedPower, Vec2 } from '../utils/math-utils.js';
 import { generateMaze} from '../generate-maze.js';
 import { Tank } from '../classes/tank.js';
 import { loadMainMenu } from '../gamestates/main-menu.js';
@@ -21,22 +21,48 @@ const gameApi = document.getElementById("game-container").runningGameApi;
 
 
 
+const MAZE_WIDTH = 16;
+const MAZE_HEIGHT = 9;
+const backgroundPattern = generateBackgroundPattern(12345);
+
 // Function to render the background theme and maze
-function renderBackground(ctx) {
+function renderBackground(ctx, random = false) {
+    for (let row = 0; row < MAZE_HEIGHT; row++) {
+        for (let col = 0; col < MAZE_WIDTH; col++) {
+            const index = row * MAZE_WIDTH + col;
 
-    const mazeWidth = 16 // tiles
-    const mazeHeight = 9 // tiles
+            const color = random
+                ? backgroundPattern[index]
+                : (row + col) % 2 === 0
+                    ? GLOBAL_COLOR_KEYS.CHECKERBOARD_1
+                    : GLOBAL_COLOR_KEYS.CHECKERBOARD_2;
 
-    // Loop through the rows and columns to draw the checkerboard pattern
-    for (let row = 0; row < Math.ceil(mazeHeight); row++) {
-        for (let col = 0; col < Math.ceil(mazeWidth); col++) {
-            const color = (row + col) % 2 === 0 ? GLOBAL_COLOR_KEYS.CHECKERBOARD_1 : GLOBAL_COLOR_KEYS.CHECKERBOARD_2;
-            const pos = { x: col, y: row };
-            const size = { w: 1, h: 1 };
-
-            drawRect(ctx, pos, size, color);
+            drawRect(
+                ctx,
+                { x: col, y: row },
+                { w: 1, h: 1 },
+                color
+            );
         }
     }
+}
+
+function generateBackgroundPattern(seed) {
+    const pattern = [];
+
+    for (let row = 0; row < MAZE_HEIGHT; row++) {
+        for (let col = 0; col < MAZE_WIDTH; col++) {
+            const random = randomSeeded(seed++);
+
+            pattern.push(
+                random < 0.5
+                    ? GLOBAL_COLOR_KEYS.CHECKERBOARD_1
+                    : GLOBAL_COLOR_KEYS.CHECKERBOARD_2
+            );
+        }
+    }
+
+    return pattern;
 }
 
 // Function to update game events like power-ups

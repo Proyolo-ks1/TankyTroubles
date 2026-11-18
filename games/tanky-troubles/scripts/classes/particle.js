@@ -172,6 +172,8 @@ class RocketExhaustParticle extends Particle {
 
     update(gameDeltaTime) {
         super.update(gameDeltaTime);
+
+        // Gradually increase size
         if (this.lifeSpan != -1) {
             this.radius *= 1 + 0.5 * gameDeltaTime;
         }

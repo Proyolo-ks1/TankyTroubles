@@ -104,7 +104,7 @@ class PowerUp extends PhysicsObject {
                 outlineWidth: 2 / renderScale, //px
             };
 
-            // drawText(ctx, text, textPos, textStyle);
+            drawText(ctx, text, textPos, textStyle);
             drawCircle(ctx, this.pos, 1 / renderScale / 2, "#ffffff", "#ffffff");
         }
         

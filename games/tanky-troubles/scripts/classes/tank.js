@@ -55,7 +55,7 @@ export class Tank extends PhysicsObject {
         this.shortName = `t${Tank.nextId++}`;
 
         this.length = 2 / 5; // Tiles
-        this.width = 1 / 3 // Tiles
+        this.width = 1 / 3; // Tiles
         this.renderArea = new Size2(this.length * 1.5); // default like the default particle - overwrite when necessary
         
         this.baseDrivingSpeed = baseDrivingSpeed;
@@ -63,7 +63,7 @@ export class Tank extends PhysicsObject {
         this.color = color;
         this.controls = controls;
 
-        this.weapon = new WEAPONS.default(this); // Default weapon
+        this.weapon = new WEAPONS.flameThrower(this); // Default weapon
         this.maxBullets = 5;       // Only applies to "default" powerup
         this.ammo = -1;            // -1 means infinite "default" ammo
 
@@ -281,7 +281,6 @@ export class Tank extends PhysicsObject {
         // Miscellaneous
         if (getGlobal().debugOverlays.miscellaneous) {
             // Smiley :D
-            const renderScale = getGlobal().renderScale
             drawSmiley(ctx, this.pos, this.radius / 15)
         }
 

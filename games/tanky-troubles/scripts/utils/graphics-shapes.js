@@ -1,7 +1,7 @@
 import { getGlobal, GLOBAL_COLOR_KEYS } from '../global-state.js';
 import { drawCircle, drawVertexLine, drawVertexPolygon, drawRegPolygon } from './graphics-utils.js'
 import { Vec2 } from "../utils/math-utils.js";
-
+import { VertexCollection } from './vertex-stuff.js';
 
 
 
@@ -53,7 +53,7 @@ export function drawSmiley(ctx, pos = new Vec2(), smileSize) {
 }
 
 // MARK: drawRocket
-const ROCKET_VERTICES = [
+export const ROCKET_SHAPE = new VertexCollection([
     { x:  1,     y: 0 },
     { x:  0.8,   y: -0.33 },
     { x:  0,     y: -0.5 },
@@ -72,10 +72,9 @@ const ROCKET_VERTICES = [
     { x: -0.4,   y: 0.5 },
     { x:  0,     y: 0.5 },
     { x:  0.8,   y: 0.33 },
-];
+]);
 
 export function drawRocket(ctx, pos, angle, scale, color) {
-    const renderScale = getGlobal().renderScale
     ctx.save();
     ctx.translate(pos.x, pos.y);
     ctx.rotate(angle);
@@ -85,7 +84,7 @@ export function drawRocket(ctx, pos, angle, scale, color) {
         ctx,
         new Vec2(),
         0,
-        ROCKET_VERTICES,
+        ROCKET_SHAPE.vertices,
         color,
         "#000000",
         0.05

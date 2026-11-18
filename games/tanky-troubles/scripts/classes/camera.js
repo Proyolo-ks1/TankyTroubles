@@ -29,7 +29,7 @@ class Camera {
         this.padding = 1; // tiles
         this.zoomMax = 1; // tiles
         this.zoomMin = 0.01; //tiles
-        this.renderArea = new Size2(1);
+        this.renderArea = new Size2(2);
     }
 
     // so its probably smarter to not use scale -1 so it flips y, because now text is upside down, but to just 
