@@ -268,7 +268,7 @@ const entities = getGlobal().entities
 
 // Create maze
 const mazeSeed = randomInt();
-const maze = new Maze(320, 320, mazeSeed)
+const maze = new Maze(40, 60, mazeSeed)
 
 export function initializeWorld() {
 

@@ -38,7 +38,6 @@ export class Maze {
         // Generate maze layout
         getGlobal().gameTime.paused = true;
         this.populateMazeWithTiles(MAZE_TILES_TYPES.SPREAD_FROM_CENTER);
-        this.populateMazeWithWalls(MAZE_WALLS_TYPES.NONE);
 
         // Tile Pattern
         // if (this.useRandomPattern) {
@@ -57,23 +56,32 @@ export class Maze {
     update() {
         if (!this.mazeGenerator) return;
 
-        const targetGeneratorFPS = 60; // fps
+        const useFixedUpdates = true;
+        const fixedUpdatesPerUpdate = 5;
+
+        const targetGeneratorFPS = 200; // fps
         const maxExecutionTime = 1000 / targetGeneratorFPS; // ms
         const startTime = performance.now();
 
         let completed = false;
         let updatesPerUpdate = 0;
 
-        while (performance.now() - startTime < maxExecutionTime) {
+        while (
+            useFixedUpdates
+                ? updatesPerUpdate < fixedUpdatesPerUpdate
+                : performance.now() - startTime < maxExecutionTime
+        ) {
             if (!this.mazeGenerator.update()) {
                 completed = true;
                 break;
             }
+
             updatesPerUpdate++;
         }
 
         if (completed) {
             this.mazeGenerator = null;
+            this.populateMazeWithWalls(MAZE_WALLS_TYPES.RANDOM);
             getGlobal().gameTime.paused = false;
 
             // position tanks
@@ -323,15 +331,17 @@ export class Maze {
     mazeWallsRandom() {
         for (let row = 0; row < this.height; row++) {
             for (let col = 0; col < this.width; col++) {
+                // Only on 
+                if (!this.tiles[row][col].tile) continue
 
                 // bottomWall
-                if (row !== 0 && Math.random() < 0.5) {
+                if (Math.random() < 0.5) {
                     this.tiles[row][col].bottomWall = true;
                     this.wallsCount++;
                 }
 
                 // leftWall
-                if (col !== 0 && Math.random() < 0.5) {
+                if (Math.random() < 0.5) {
                     this.tiles[row][col].leftWall = true;
                     this.wallsCount++;
                 }
