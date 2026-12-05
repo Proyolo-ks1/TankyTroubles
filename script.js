@@ -195,9 +195,9 @@ gameContainer.addEventListener('focus', () => {
 
 gameContainer.addEventListener('blur', () => {
     console.log("Game Unfocused");
-    gameApi.isGameFocused = false;
-    gameApi.isGamePaused = true;
-    gameUnfocusOverlay.style.opacity = "1";
+    // gameApi.isGameFocused = false;
+    // gameApi.isGamePaused = true;
+    // gameUnfocusOverlay.style.opacity = "1";
 
     if (!gameApi.globalKeys) {
         console.log("%c!runningGameApi.globalKeys", "color: red; font-weight: bold;");

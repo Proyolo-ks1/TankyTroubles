@@ -196,7 +196,7 @@ kbd {
     opacity: 0;
     pointer-events: none; /* Ignore clicks when invisible */
     transition: opacity 0.1s ease-in-out;
-    /* backdrop-filter: blur(5px); /* all other browsers */ 
+    /* backdrop-filter: blur(5px); /* all other browsers  */
     /* -webkit-backdrop-filter: blur(5px); /* for Safari */
     /* TODO: have to add */
 }
@@ -343,7 +343,7 @@ kbd {
     border-radius: 4px;
     font-size: 0.8rem;
     cursor: pointer;
-    transition: background-color 0.2s ease, box-shadow 0.2s ease-out;;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease-out;
     box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
     display: flex;
     justify-content: center;

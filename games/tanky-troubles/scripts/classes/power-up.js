@@ -3,7 +3,7 @@ import { drawRect, drawCircle, drawText, drawRegPolygon, drawLine, drawVectorArr
 import { spawnClassRelatively } from './spawner.js';
 import { PhysicsObject } from './entity.js';
 import { randomSeeded, Size2, Vec2 } from "../utils/math-utils.js";
-import { getImage } from "../asset-handler.js";
+import { getImage } from "../utils/asset-handler.js";
 
 
 

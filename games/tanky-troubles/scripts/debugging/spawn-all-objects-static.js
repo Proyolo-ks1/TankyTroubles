@@ -21,15 +21,15 @@ import { Vec2 } from "../utils/math-utils.js";
 export function spawnAllTestObjects() {
 
     const dummyOwner = new Tank(
-            new Vec2(7.5, 0.5),
-            3.14 / 4,
-            undefined,
-            undefined,
-            undefined,
-            "#f0f",
-            { up: "", down: "", left: "", right: "", shoot: "" },
-            "PinkDummyOwner",
-        );
+        new Vec2(7.5, 0.5),
+        3.14 / 4,
+        undefined,
+        undefined,
+        undefined,
+        "#f0f",
+        { up: "", down: "", left: "", right: "", shoot: "" },
+        "PinkDummyOwner",
+    );
 
     const baseX = 0.5;
     const baseY = 0.5;

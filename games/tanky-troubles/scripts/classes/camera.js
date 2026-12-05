@@ -27,8 +27,10 @@ class Camera {
         this.angle = 0;
         this.angleTarget = 0;
         this.targetEntities = []; // e.g. follow player(s)
-        this.doTrackRotation = false;
         this.doTrackPosition = false;
+        this.doTrackVelocity = false;
+        this.velocityTrackingScale = 1.5;
+        this.doTrackRotation = false;
         this.doTrackZoom = false;
         this.smoothness = 0.02; // camera lerp (current -> target)
         this.padding = 1; // tiles
@@ -123,16 +125,19 @@ class Camera {
 
         const p = this.padding;
 
+        // outer
         const oTL = { x: bounds.pos.x - p, y: bounds.pos.y - p };
         const oTR = { x: bounds.pos.x + bounds.size.w + p, y: bounds.pos.y - p };
         const oBR = { x: bounds.pos.x + bounds.size.w + p, y: bounds.pos.y + bounds.size.h + p };
         const oBL = { x: bounds.pos.x - p, y: bounds.pos.y + bounds.size.h + p };
 
+        // inner
         const iTL = bounds.pos;
         const iTR = { x: bounds.pos.x + bounds.size.w, y: bounds.pos.y };
         const iBR = { x: bounds.pos.x + bounds.size.w, y: bounds.pos.y + bounds.size.h };
         const iBL = { x: bounds.pos.x, y: bounds.pos.y + bounds.size.h };
 
+        // inner to outer
         drawLine(ctx, oTL, iTL, "rgb(255, 94, 0)", 2 / renderScale);
         drawLine(ctx, oTR, iTR, "rgb(255, 94, 0)", 2 / renderScale);
         drawLine(ctx, oBR, iBR, "rgb(255, 94, 0)", 2 / renderScale);
@@ -140,7 +145,7 @@ class Camera {
 
         for (const target of this.targetEntities) {
             drawCircle(ctx, target.pos, 10 / renderScale, "rgb(255, 94, 0)")
-            // drawLine(ctx, target.pos, center, "rgb(255, 94, 0)", 5 / renderScale)
+            drawLine(ctx, target.pos, center, "rgb(255, 94, 0)", 1 / renderScale)
         }
 
         // Position
@@ -171,12 +176,10 @@ class Camera {
 
     #getTargetPosition() {
         const { center } = getBoundsAndCenter(this.targetEntities);
-
-        if (this.targetEntities.length === 1) {
-            return center.add(this.targetEntities[0].vel.clone().scaleMut(0.5));
+        if (!this.doTrackVelocity) {
+            return center
         }
-
-        return center;
+        return center.add(this.targetEntities[0].vel.clone().scaleMut(this.velocityTrackingScale));
     }
 
     #getTargetZoom(canvasWidth, canvasHeight) {

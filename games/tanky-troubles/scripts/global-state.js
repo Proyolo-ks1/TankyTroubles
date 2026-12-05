@@ -3,6 +3,7 @@
 export const GLOBAL_COLOR_KEYS = Object.freeze({
     CHECKERBOARD_1: "#E6E6E6", 
     CHECKERBOARD_2: "#D6D6D6",
+    WALL: "#666666",
     VECTOR_ARROW: "#00f",
     ATOMIC_YELLOW: "#F1CE41",
 });
@@ -31,6 +32,28 @@ export const HITBOX_TYPES = Object.freeze({
     CIRCLE: "CIRCLE",
     RECTANGLE: "RECTANGLE",
     OTHER_HITBOX: "OTHER_HITBOX",
+});
+
+export const MAZE_TILES_TYPES = Object.freeze({
+    ALL: "ALL",
+    FULL_CIRCLE: "CIRCLE",
+    SPREAD_FROM_CENTER: "SPREAD_FROM_CENTER",
+    NOISE_PERLIN: "NOISE_PERLIN",
+});
+
+export const MAZE_WALLS_TYPES = Object.freeze({
+    NONE: "NONE",
+    ALL: "ALL",
+    HORIZONTALS: "HORIZONTALS",
+    VERTICALS: "VERTICALS",
+    RANDOM: "RANDOM",
+    PERFECT: "PERFECT",
+    LOOPY: "LOOPY"
+});
+
+export const TANK_SPAWN_POSITION_TYPES = Object.freeze({
+    RANDOM: "RANDOM",
+    FURTHEST: "FURTHEST",
 });
 
 
@@ -99,6 +122,7 @@ export const HITBOX_TYPES = Object.freeze({
  * @property {SpawnQueueItem[]} spawnQueue
  * @property {StatsRingBuffersType} statsRingBuffers
  * @property {GameTimeType} gameTime
+ * @property {String} debuggingText
  */
 
 const DEBUG_HISTORY_SIZE = 100;
@@ -141,6 +165,7 @@ const GlobalVariables = {
         stepOnce: false,   // single-frame advance
         maxDelta: 1 / 60,  // safety clamp
     },
+    debuggingText: "",
 };
 
 

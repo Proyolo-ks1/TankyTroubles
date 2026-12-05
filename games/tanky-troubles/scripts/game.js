@@ -4,7 +4,7 @@ import { initializeWorld, ExecuteGameLoop } from './gamestates/running-game.js';
 import { renderGameStatistics } from './overlay.js';
 import { drawDebugIni, drawDebug } from './debugging/canvas-testing-script.js';
 import { globalGameControlsStep } from './global-game-controls.js'
-import { preloadImages, rescaleImages, getImage } from "./asset-handler.js";
+import { preloadImages, rescaleImages, getImage } from "./utils/asset-handler.js";
 
 // RunningGameApi
 const gameApi = document.getElementById("game-container").runningGameApi;
@@ -126,13 +126,13 @@ getGlobal().showParticles = false;
 
 
 // Boolean Overwrite = true
-getGlobal().debugOverlays.show = true;
+// getGlobal().debugOverlays.show = true;
 getGlobal().debugOverlays.camera = true;
 getGlobal().debugOverlays.entityPhysics = true;
 // getGlobal().debugOverlays.entityDetails = true;
 getGlobal().debugOverlays.hitboxes = true;
-getGlobal().debugOverlays.cullingBoxes = true,
-getGlobal().debugOverlays.miscellaneous = true;
+// getGlobal().debugOverlays.cullingBoxes = true,
+// getGlobal().debugOverlays.miscellaneous = true;
 
 getGlobal().showStatistics = true;
 getGlobal().showParticles = true;
@@ -189,6 +189,7 @@ async function boot() {
 let debugInitialized = false;
 
 function gameLoop(currentTime) {
+    getGlobal().debuggingText = "";
     if (fpsCap && currentTime - lastFrameTime < frameDelay) {
         requestAnimationFrame(gameLoop);
         return;

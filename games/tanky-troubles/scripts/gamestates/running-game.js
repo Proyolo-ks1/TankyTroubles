@@ -45,16 +45,18 @@ function updateCameraTargets() {
     const playerBullets = bullets.filter(bullet => playerTanks.has(bullet.owner))
     const dummytank = tanks[2];
     const targets = [
-        tanks[0],
+        // tanks[0],
         ...playerTanks,
         ...playerBullets,
-        dummytank,
-        getGlobal().entities.particles[1], // tankTrackMark
+        // dummytank,
+        // ...tanks, // all tanks
+        // getGlobal().entities.particles[1], // TestObjects - tankTrackMark
         // getGlobal().entities.bullets[3], // shrapnel
         // getGlobal().entities.bullets[6], // homingMissile
     ];
 
     camera.setTargets(targets);
+    getGlobal().debuggingText += `\ntargets: ${targets.length}`;
 }
 
 let spawns = 0;
@@ -76,15 +78,15 @@ function updateEntities(systems, ctx, gameDeltaTime, debugActive, timers) {
     // console.log(`processEntities() at frame ${getGlobal().frameCount}`);
     // console.log(`BulletArray (${getGlobal().entities.bullets.length-0}): ${getGlobal().entities.bullets.slice(0, 20).map(b => b.shortName).join(", ")}`);
     
-    systems.forEach(array =>
-        array.forEach(entity => {
+    systems.forEach(system => // is like tanksArray, bulletsArray
+        system.forEach(systemElement => { // systemElement is like for each tank, bullet
             let t0 = performance.now();
 
-            entity.update(gameDeltaTime);
+            systemElement.update(gameDeltaTime);
             timers.calc += performance.now() - t0;
 
             if (windEnabled) {
-                updateWindEffect(entity, gameDeltaTime); // should not move tanks etc, lets see
+                updateWindEffect(systemElement, gameDeltaTime); // should not move tanks etc, lets see
             }
         })
     );
@@ -266,30 +268,33 @@ const entities = getGlobal().entities
 
 // Create maze
 const mazeSeed = randomInt();
-const maze = new Maze(16, 9, mazeSeed)
+const maze = new Maze(320, 320, mazeSeed)
 
 export function initializeWorld() {
 
     // Create 2 tanks with position, color, and controls
     let angleSpawn = Math.random() * Math.PI * 2;
-    const posSpawn1 = new Vec2(1, 1)
+    const posSpawn1 = new Vec2(0, 0) // maze.tankSpawnpoints[1];
     const tank0 = new Tank(posSpawn1, angleSpawn, undefined, undefined, undefined, "#ff0000", { up: "e", down: "d", left: "s", right: "f", shoot: "q" });
 
     angleSpawn = Math.random() * Math.PI * 2;
-    const posSpawn2 = new Vec2(14, 8)
+    const posSpawn2 = new Vec2(maze.width, maze.height) // maze.tankSpawnpoints[1];
     const tank1 = new Tank(posSpawn2, angleSpawn, undefined, undefined, undefined, "#00ff00", { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", shoot: "m" });
 
     // Debugging
     if (iniDebugging) {
-        spawnAllTestObjects();
+        // spawnAllTestObjects();
     }
 
     // Cam
     camera.pos.set(1.5,1.5);
-    camera.zoomLevel = 1/8;;
-    camera.padding = 1;
-    camera.zoomMax = //0.5;
+    camera.zoomLevel = 1/8;
+    camera.padding = 3; // tiles
+    camera.zoomMax = 1; // tiles
+    camera.zoomMin = 0.01; // tiles
     camera.doTrackPosition = true;
+    camera.doTrackVelocity = true;
+    camera.velocityTrackingScale = 1.5;
     // camera.doTrackRotation = true;
     camera.doTrackZoom = true;
 }
@@ -314,6 +319,7 @@ export function ExecuteGameLoop(ctx, gameDeltaTime) {
         const debugActive = getGlobal().debugOverlays.show
 
         const updateSystems = [
+            [maze],
             entities.bullets,
             entities.tanks,
             entities.particles,

@@ -128,7 +128,8 @@ function renderOverlayVariables(ctx, ParentPanel, currentTime, realDeltaTime, te
     const padding = 5;
     const textSpacing = 2;
     const fontSize = 16;  // unsure, something broke this
-    const linesOfText = 14;
+    const dynamicDebugLinesOfText = getGlobal().debuggingText.split("\n").length;
+    const linesOfText = 17 + dynamicDebugLinesOfText;
     const backgroundWidth = ParentPanel.size.w + 2 * padding;
     const backgroundHeight = linesOfText * fontSize + (linesOfText - 1) * textSpacing + 2 * padding;
     const size = { w: backgroundWidth, h: backgroundHeight };
@@ -167,6 +168,11 @@ function renderOverlayVariables(ctx, ParentPanel, currentTime, realDeltaTime, te
     drawNextLine("")
     drawNextLine(`Tanks:        ${getGlobal().entities.tanks.length}`);
     drawNextLine(`Bullets:      ${getGlobal().entities.bullets.length}`);
+    drawNextLine("")    
+    drawNextLine(`More Debugging text:`);
+    for (const line of getGlobal().debuggingText.split("\n")) {
+        drawNextLine(line);
+    }
 
     // Toggle Buttons for debugModes
     const buttonWidth = 200;

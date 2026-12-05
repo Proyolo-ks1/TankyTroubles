@@ -28,7 +28,7 @@ async function loadImages(imageObject, imagePath, imageNames) {
 }
 
 // Asset paths
-const imageBasePath = new URL("../assets/images/", import.meta.url);
+const imageBasePath = new URL("../../assets/images/", import.meta.url);
 
 const powerUpImagePath = new URL("power-ups/", imageBasePath);
 const projectileImagePath = new URL("projectiles/", imageBasePath);
