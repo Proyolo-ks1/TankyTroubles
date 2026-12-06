@@ -203,7 +203,7 @@ function gameLoop(currentTime) {
     const canvasHeight = gameApi.canvasHeight;
     getGlobal().canvasScale = canvasWidth;
 
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    // ctx.clearRect(0, 0, canvasWidth, canvasHeight);
     
     // underlying line could be deleted due to lastTime always exisiting since declared in ini above.
     // if (!lastTime) lastTime = currentTime;  // Initialize lastTime on the first loop

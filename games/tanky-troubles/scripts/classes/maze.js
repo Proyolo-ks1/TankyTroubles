@@ -7,7 +7,7 @@ const GENERATE_MAZE_AT_ONCE = false;
 
 // MARK: Maze
 export class Maze {
-    static TILE_PADDING = 0.001;
+    static TILE_PADDING = 0.003;
     static WALL_WIDTH = 0.1;
 
     constructor(width, height, seed) {
@@ -25,37 +25,31 @@ export class Maze {
         this.tilesCount = 0;
         this.wallsCount = 0;
 
+        this.generatorsCompleted = 0;
+        this.mazeTilesGenerator;
+        this.mazeWallsGenerator;
+
         this.tankSpawnpoints = [];
 
         this.useRandomPattern = false;
         this.backgroundPattern;
-
-        this.mazeGenerator;
-        this.generate();
+        this.initializeGenerators();
     }
 
-    generate() {
-        // Generate maze layout
+    initializeGenerators() {
+        // Assign Generators
         getGlobal().gameTime.paused = true;
-        this.populateMazeWithTiles(MAZE_TILES_TYPES.SPREAD_FROM_CENTER);
+        this.populateMazeWithTiles(MAZE_TILES_TYPES.ALL);
+        this.populateMazeWithWalls(MAZE_WALLS_TYPES.LOOPY);
 
-        // Tile Pattern
-        // if (this.useRandomPattern) {
-            this.backgroundPattern = generateBackgroundPattern(this.seed, this.width * this.height);
-        // } else {
-        //     this.backgroundPattern = Array.from(
-        //         { length: this.width * this.height},
-        //         (_, index) => (row + col) % 2 === 0
-        //     );
-        // }
-
-        // generate spawn positions?
+        // Background pattern
+        this.backgroundPattern = generateBackgroundPattern(this.seed, this.width * this.height);
     }
 
     // MARK: update()
     update() {
-        if (!this.mazeGenerator) return;
-
+        if (!(this.mazeTilesGenerator || this.mazeWallsGenerator)) return;
+        
         const useFixedUpdates = true;
         const fixedUpdatesPerUpdate = 5;
 
@@ -63,37 +57,60 @@ export class Maze {
         const maxExecutionTime = 1000 / targetGeneratorFPS; // ms
         const startTime = performance.now();
 
-        let completed = false;
-        let updatesPerUpdate = 0;
+        let generatorUpdatePerUpdate = 0;
 
-        while (
-            useFixedUpdates
-                ? updatesPerUpdate < fixedUpdatesPerUpdate
-                : performance.now() - startTime < maxExecutionTime
-        ) {
-            if (!this.mazeGenerator.update()) {
-                completed = true;
+        // We count per generator
+        switch (this.generatorsCompleted) {
+            case 0: // Tiles
+                while (
+                    useFixedUpdates
+                        ? generatorUpdatePerUpdate < fixedUpdatesPerUpdate
+                        : performance.now() - startTime < maxExecutionTime
+                ) {
+                    if (!this.mazeTilesGenerator.update()) {
+                        this.setMazeOuterWall();
+                        this.generatorsCompleted++;
+                        break;
+                    }
+
+                    generatorUpdatePerUpdate++;
+                }
                 break;
-            }
 
-            updatesPerUpdate++;
-        }
+            case 1: // Walls
+                while (
+                    useFixedUpdates
+                        ? generatorUpdatePerUpdate < fixedUpdatesPerUpdate
+                        : performance.now() - startTime < maxExecutionTime
+                ) {
+                    if (!this.mazeWallsGenerator.update()) {
+                        this.generatorsCompleted++;
+                        break;
+                    }
 
-        if (completed) {
-            this.mazeGenerator = null;
-            this.populateMazeWithWalls(MAZE_WALLS_TYPES.RANDOM);
-            getGlobal().gameTime.paused = false;
+                    generatorUpdatePerUpdate++;
+                }
+                break;
 
-            // position tanks
-            const tanks = getGlobal().entities.tanks;
-            const tankPositions = this.getRandomTankPositions(tanks.length);
+            case 2: // Done – execute once
+                getGlobal().gameTime.paused = false;
+
+                // position tanks
+                const tanks = getGlobal().entities.tanks;
+                const tankPositions = this.getRandomTankPositions(tanks.length);
                 tanks.forEach((tank, i) => {
                     tank.pos.set(tankPositions[i].x, tankPositions[i].y);
                 });
+                this.generatorsCompleted++;
+
+            case 3: // Post-generation – execute continuously
+                //
             }
+
+        // call always
         getGlobal().debuggingText += `Tiles: ${this.tilesCount}`;
         getGlobal().debuggingText += `\nWalls: ${this.wallsCount}`;
-        getGlobal().debuggingText += `\ntpu: ${updatesPerUpdate} tiles per update`;
+        getGlobal().debuggingText += `\ngupu: ${generatorUpdatePerUpdate} generations per update`;
     }
 
     // MARK: render()
@@ -152,57 +169,88 @@ export class Maze {
     }
 
     
-    // MARK: TILE + WALL GEN
+    // TILE + WALL GENERATORS
+    // MARK: TILE GENERATION
 
     // Switch Case
     populateMazeWithTiles(mazeType) {
         switch (mazeType) {
             case MAZE_TILES_TYPES.ALL:
-                this.mazeTilesFullRectangle();
+                this.createTilesFullRectangleGenerator();
                 break;
             case MAZE_TILES_TYPES.FULL_CIRCLE:
-                this.mazeTilesFullCircle();
+                this.createTilesFullCircleGenerator();
                 break;
             case MAZE_TILES_TYPES.SPREAD_FROM_CENTER:
-                this.mazeTilesSpreadFromCenter();
+                this.createTilesSpreadFromCenterGenerator();
                 break;
             case MAZE_TILES_TYPES.NOISE_PERLIN:
-                this.mazeTilesPerlinNoise();
+                this.createTilesPerlinNoiseGenerator();
                 break;
             default:
-                this.mazeTilesFullRectangle();
+                this.createTilesFullRectangleGenerator();
         }
     }
 
     // Maze Types
-    mazeTilesFullRectangle() {
-        for (let row = 0; row < this.height; row++) {
-            for (let col = 0; col < this.width; col++) {
-                this.tiles[row][col].tile = true;
+    createTilesFullRectangleGenerator() {
+        const tiles = this.tiles;
+        const width = this.width;
+        const height = this.height;
+
+        let row = 0;
+        let col = 0;
+
+        const update = () => {
+            if (row >= height) return false;
+
+            tiles[row][col].tile = true;
+            this.tilesCount++;
+
+            col++;
+            if (col >= width) {
+                col = 0;
+                row++;
+            }
+
+            return true;
+        };
+
+        this.mazeTilesGenerator = { update };
+    }
+
+    createTilesFullCircleGenerator() {
+        const tiles = this.tiles;
+        const width = this.width;
+        const height = this.height;
+
+        const centerTile = new Vec2(Math.floor(width / 2), Math.floor(height / 2));
+        const radius = Math.floor(Math.min(width, height) / 2);
+
+        let row = 0;
+        let col = 0;
+
+        const update = () => {
+            if (row >= height) return false;
+
+            if (centerTile.distanceSquaredTowards({ x: col, y: row }) < radius * radius) {
+                tiles[row][col].tile = true;
                 this.tilesCount++;
             }
-        }
-    }
 
-    mazeTilesFullCircle() {
-        const centerTile = new Vec2(Math.floor(this.width / 2), Math.floor(this.height / 2));
-        const radius = Math.floor(Math.min(this.width, this.height) / 2);
-
-        for (let row = 0; row < this.height; row++) {
-            for (let col = 0; col < this.width; col++) {
-                if (centerTile.distanceSquaredTowards({ x: col, y: row }) < radius * radius) { // dx² + dy² < r²
-                this.tiles[row][col].tile = true;
-                this.tilesCount++;
-                }
+            col++;
+            if (col >= width) {
+                col = 0;
+                row++;
             }
-        }
+
+            return true;
+        };
+
+        this.mazeTilesGenerator = { update };
     }
 
-    mazeTilesSpreadFromCenter() {
-        this.mazeGenerator = this.createMazeSpreadGenerator();
-    }
-
-    createMazeSpreadGenerator() {
+    createTilesSpreadFromCenterGenerator() {
         const tiles = this.tiles;
         const width = this.width;
         const height = this.height;
@@ -247,115 +295,249 @@ export class Maze {
                 }
             }
 
-            this.setMazeOuterWall();
+            return true;
+        };
+
+        this.mazeTilesGenerator = { update };
+    }
+
+    createTilesPerlinNoiseGenerator() {
+        const tiles = this.tiles;
+        const width = this.width;
+        const height = this.height;
+
+        let row = 0;
+        let col = 0;
+
+        const update = () => {
+            if (row >= height) return false;
+
+            tiles[row][col].tile = true;
+            this.tilesCount++;
+
+            col++;
+            if (col >= width) {
+                col = 0;
+                row++;
+            }
 
             return true;
         };
 
-        return { update, mazeTiles: tiles };
-    }
-
-    mazeTilesPerlinNoise() {
-        for (const row of this.tiles) {
-            for (const cell of row) {
-                cell.tile = true;
-                this.tilesCount++;
-            }
-        }
+        this.mazeTilesGenerator = { update };
     }
     
+
+    // MARK: WALLS GENERATION
     populateMazeWithWalls(wallsType) {
-        this.setMazeOuterWall();
 
         switch (wallsType) {
             case MAZE_WALLS_TYPES.NONE:
                 break;
             case MAZE_WALLS_TYPES.ALL:
-                this.mazeWallsAll();
+                this.createMazeWallsAllGenerator();
                 break;
             case MAZE_WALLS_TYPES.HORIZONTALS:
-                this.mazeWallsHorizontals();
+                this.createMazeWallsHorizontalsGenerator();
                 break;
             case MAZE_WALLS_TYPES.VERTICALS:
-                this.mazeWallsVerticals();
+                this.createMazeWallsVerticalsGenerator();
                 break;
             case MAZE_WALLS_TYPES.RANDOM:
-                this.mazeWallsRandom();
+                this.createMazeWallsRandomGenerator();
                 break;
             case MAZE_WALLS_TYPES.PERFECT:
-                this.mazeWallsPerfect();
+                this.createWallsPerfectGenerator();
                 break;
             case MAZE_WALLS_TYPES.LOOPY:
-                this.mazeWallsLoopy();
+                this.createWallsLoopyGenerator();
                 break;
             default:
-                this.mazeWallsRandom();
+                this.createMazeWallsRandomGenerator();
         }
-
-        this.optimiseWalls();
     }
 
-    mazeWallsAll() {
-        for (let row = 0; row < this.height; row++) {
-            for (let col = 0; col < this.width; col++) {
+    createMazeWallsAllGenerator() {
+        const tiles = this.tiles;
+        const width = this.width;
+        const height = this.height;
+
+        let row = 0;
+        let col = 0;
+
+        const update = () => {
+            if (row >= height) return false;
+
+            if (tiles[row][col].tile) {
                 if (row !== 0) {
-                    this.tiles[row][col].bottomWall = true;
+                    tiles[row][col].bottomWall = true;
                     this.wallsCount++;
                 }
+
                 if (col !== 0) {
-                    this.tiles[row][col].leftWall = true;
+                    tiles[row][col].leftWall = true;
                     this.wallsCount++;
                 }
             }
-        }
+
+            col++;
+            if (col >= width) {
+                col = 0;
+                row++;
+            }
+
+            return true;
+        };
+
+        this.mazeWallsGenerator = { update };
     }
 
-    mazeWallsHorizontals() {
-        for (let row = 0; row < this.height; row++) {
-            for (let col = 0; col < this.width; col++) {
-                this.tiles[row][col].bottomWall = true;
+    createMazeWallsHorizontalsGenerator() {
+        const tiles = this.tiles;
+        const width = this.width;
+        const height = this.height;
+
+        let row = 0;
+        let col = 0;
+
+        const update = () => {
+            if (row >= height) return false;
+
+            if (tiles[row][col].tile) {
+                tiles[row][col].bottomWall = true;
                 this.wallsCount++;
             }
-        }
+
+            col++;
+            if (col >= width) {
+                col = 0;
+                row++;
+            }
+
+            return true;
+        };
+
+        this.mazeWallsGenerator = { update };
     }
 
-    mazeWallsVerticals() {
-        for (let row = 0; row < this.height; row++) {
-            for (let col = 0; col < this.width; col++) {
-                this.tiles[row][col].leftWall = true;
+    createMazeWallsVerticalsGenerator() {
+        const tiles = this.tiles;
+        const width = this.width;
+        const height = this.height;
+
+        let row = 0;
+        let col = 0;
+
+        const update = () => {
+            if (row >= height) return false;
+
+            if (tiles[row][col].tile) {
+                tiles[row][col].leftWall = true;
                 this.wallsCount++;
             }
-        }
+
+            col++;
+            if (col >= width) {
+                col = 0;
+                row++;
+            }
+
+            return true;
+        };
+
+        this.mazeWallsGenerator = { update };
     }
 
-    mazeWallsRandom() {
-        for (let row = 0; row < this.height; row++) {
-            for (let col = 0; col < this.width; col++) {
-                // Only on 
-                if (!this.tiles[row][col].tile) continue
+    createMazeWallsRandomGenerator() {
+        const tiles = this.tiles;
+        const width = this.width;
+        const height = this.height;
 
+        let row = 0;
+        let col = 0;
+
+        const update = () => {
+            if (row >= height) return false;
+
+            // Only on tiles
+            if (tiles[row][col].tile) {
                 // bottomWall
                 if (Math.random() < 0.5) {
-                    this.tiles[row][col].bottomWall = true;
+                    tiles[row][col].bottomWall = true;
                     this.wallsCount++;
                 }
 
                 // leftWall
                 if (Math.random() < 0.5) {
-                    this.tiles[row][col].leftWall = true;
+                    tiles[row][col].leftWall = true;
                     this.wallsCount++;
                 }
             }
-        }
+
+            col++;
+
+            if (col >= width) {
+                col = 0;
+                row++;
+            }
+
+            return true;
+        };
+
+        this.mazeWallsGenerator = { update };
     }
 
-    mazeWallsPerfect() {
-
+    createWallsPerfectGenerator() {
+        this.mazeWallsGenerator = console.log(`: createWallsPerfectGenerator()`);
     }
 
-    mazeWallsLoopy() {
+    createWallsLoopyGenerator() {
+        const tiles = this.tiles;
+        const width = this.width;
+        const height = this.height;
 
+        const centerTile = new Vec2(
+            Math.floor(width / 2),
+            Math.floor(height / 2)
+        );
+
+        const chance = 0.60; // %
+        const queue = [centerTile];
+        let index = 0;
+
+        const update = () => {
+            if (index >= queue.length) return false;
+
+            const tile = queue[index++];
+
+            for (const [direction, neighbour] of getTileNeighbours(tile).entries()) {
+                if (!tiles[neighbour.y][neighbour.x].tile) continue; // Only on tiles
+                // if (neighbour in queue) chance = 1; // Visited already, Only new tiles
+
+                switch (direction) {
+                    case 0: // Left
+                        tiles[neighbour.y][neighbour.x].leftWall = true;
+                        break;
+                    case 1: // Right
+                        tiles[neighbour.y+1][neighbour.x].leftWall = true;
+                        break;
+                    case 2: // Bottom
+                        tiles[neighbour.y][neighbour.x].bottomWall = true;
+                        break;
+                    case 3: // Top
+                        tiles[neighbour.y+1][neighbour.x].bottomWall = true;
+                        break;
+                }
+                this.wallsCount++;
+            }
+
+            return true;
+        };
+
+        this.mazeWallsGenerator = { update };
     }
+
+    // MARK: CLASS HELPERS
 
     setMazeOuterWall() {
         // Reset all walls
@@ -428,7 +610,7 @@ export class Maze {
 } // end class
 
 
-
+// MARK: HELPER FUNCTIONS
 function generateBackgroundPattern(seed, length) {
     return Array.from(
         { length: length },
@@ -436,6 +618,7 @@ function generateBackgroundPattern(seed, length) {
     );
 }
 
+// returns neighbour to the { left, right, bottom, top }
 function getTileNeighbours(tile) {
     return [
         { x: tile.x - 1, y: tile.y },
